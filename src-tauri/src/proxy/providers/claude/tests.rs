@@ -502,10 +502,49 @@ fn test_provider_type_detection() {
 }
 
 #[test]
-fn test_build_url_anthropic() {
-    let adapter = ClaudeAdapter::new();
-    let url = adapter.build_url("https://api.anthropic.com", "/v1/messages");
-    assert_eq!(url, "https://api.anthropic.com/v1/messages");
+fn test_build_url_cases() {
+    for (case, base_url, endpoint, expected) in [
+        (
+            "test_build_url_anthropic",
+            "https://api.anthropic.com",
+            "/v1/messages",
+            "https://api.anthropic.com/v1/messages",
+        ),
+        (
+            "test_build_url_openrouter",
+            "https://openrouter.ai/api",
+            "/v1/messages",
+            "https://openrouter.ai/api/v1/messages",
+        ),
+        (
+            "test_build_url_no_beta_for_other_endpoints",
+            "https://api.anthropic.com",
+            "/v1/complete",
+            "https://api.anthropic.com/v1/complete",
+        ),
+        (
+            "test_build_url_preserve_existing_query",
+            "https://api.anthropic.com",
+            "/v1/messages?foo=bar",
+            "https://api.anthropic.com/v1/messages?foo=bar",
+        ),
+        (
+            "test_build_url_no_beta_for_github_copilot",
+            "https://api.githubcopilot.com",
+            "/v1/messages",
+            "https://api.githubcopilot.com/v1/messages",
+        ),
+        (
+            "test_build_url_no_beta_for_openai_chat_completions",
+            "https://integrate.api.nvidia.com",
+            "/v1/chat/completions",
+            "https://integrate.api.nvidia.com/v1/chat/completions",
+        ),
+    ] {
+        let adapter = ClaudeAdapter::new();
+        let url = adapter.build_url(base_url, endpoint);
+        assert_eq!(url, expected, "{case}");
+    }
 }
 
 #[test]
@@ -797,41 +836,6 @@ fn api_xai_url_with_priority_flag_injects_service_tier() {
     assert_eq!(transformed["service_tier"], json!("priority"));
     assert_eq!(transformed["stream"], json!(false));
     assert_eq!(transformed["model"], json!("grok-4.7"));
-}
-
-#[test]
-fn test_build_url_openrouter() {
-    let adapter = ClaudeAdapter::new();
-    let url = adapter.build_url("https://openrouter.ai/api", "/v1/messages");
-    assert_eq!(url, "https://openrouter.ai/api/v1/messages");
-}
-
-#[test]
-fn test_build_url_no_beta_for_other_endpoints() {
-    let adapter = ClaudeAdapter::new();
-    let url = adapter.build_url("https://api.anthropic.com", "/v1/complete");
-    assert_eq!(url, "https://api.anthropic.com/v1/complete");
-}
-
-#[test]
-fn test_build_url_preserve_existing_query() {
-    let adapter = ClaudeAdapter::new();
-    let url = adapter.build_url("https://api.anthropic.com", "/v1/messages?foo=bar");
-    assert_eq!(url, "https://api.anthropic.com/v1/messages?foo=bar");
-}
-
-#[test]
-fn test_build_url_no_beta_for_github_copilot() {
-    let adapter = ClaudeAdapter::new();
-    let url = adapter.build_url("https://api.githubcopilot.com", "/v1/messages");
-    assert_eq!(url, "https://api.githubcopilot.com/v1/messages");
-}
-
-#[test]
-fn test_build_url_no_beta_for_openai_chat_completions() {
-    let adapter = ClaudeAdapter::new();
-    let url = adapter.build_url("https://integrate.api.nvidia.com", "/v1/chat/completions");
-    assert_eq!(url, "https://integrate.api.nvidia.com/v1/chat/completions");
 }
 
 #[test]
@@ -1458,9 +1462,11 @@ fn test_transform_claude_request_openai_chat_strips_stop_for_copilot() {
 }
 
 #[test]
-fn copilot_gemini_chat_sends_mid_conversation_system_as_user() {
-    // #9613: Copilot hoists every system message into the Gemini instruction,
-    // so only Gemini models on Copilot get later system messages as user ones.
+fn gemini_chat_and_responses_send_mid_conversation_system_as_user() {
+    // #9613 / #10090: OpenAI-compatible gateways (Copilot and third-party relays)
+    // hoist every system message into Gemini's leading systemInstruction, so
+    // Gemini models demote mid-conversation system messages to user in place on
+    // both openai_chat and openai_responses; non-Gemini models stay untouched.
     let copilot = create_provider(json!({
         "env": { "ANTHROPIC_BASE_URL": "https://api.githubcopilot.com" }
     }));
@@ -1480,7 +1486,7 @@ fn copilot_gemini_chat_sends_mid_conversation_system_as_user() {
             ]
         })
     };
-    let roles = |transformed: &Value| -> Vec<String> {
+    let chat_roles = |transformed: &Value| -> Vec<String> {
         transformed["messages"]
             .as_array()
             .unwrap()
@@ -1488,27 +1494,18 @@ fn copilot_gemini_chat_sends_mid_conversation_system_as_user() {
             .map(|m| m["role"].as_str().unwrap().to_string())
             .collect()
     };
+    let responses_roles = |transformed: &Value| -> Vec<String> {
+        transformed["input"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|m| m["role"].as_str().unwrap().to_string())
+            .collect()
+    };
 
-    let transformed = transform_claude_request_for_api_format(
-        body("gemini-4-carbon"),
-        &copilot,
-        "openai_chat",
-        None,
-        None,
-    )
-    .unwrap();
-    assert_eq!(
-        roles(&transformed),
-        ["system", "user", "assistant", "user", "user"]
-    );
-    assert_eq!(
-        transformed["messages"][3]["content"],
-        "<total_tokens>9 tokens left</total_tokens>"
-    );
-
-    for (model, provider) in [("gpt-4.1", &copilot), ("gemini-4-carbon", &generic)] {
-        let transformed = transform_claude_request_for_api_format(
-            body(model),
+    for provider in [&copilot, &generic] {
+        let chat = transform_claude_request_for_api_format(
+            body("gemini-4-carbon"),
             provider,
             "openai_chat",
             None,
@@ -1516,9 +1513,58 @@ fn copilot_gemini_chat_sends_mid_conversation_system_as_user() {
         )
         .unwrap();
         assert_eq!(
-            roles(&transformed),
-            ["system", "user", "assistant", "system", "user"],
-            "{model}"
+            chat_roles(&chat),
+            ["system", "user", "assistant", "user", "user"]
+        );
+        assert_eq!(
+            chat["messages"][3]["content"],
+            "<total_tokens>9 tokens left</total_tokens>"
+        );
+
+        let responses = transform_claude_request_for_api_format(
+            body("gemini-4-hydrogen"),
+            provider,
+            "openai_responses",
+            None,
+            None,
+        )
+        .unwrap();
+        assert_eq!(responses["instructions"], "You are Claude Code.");
+        assert_eq!(
+            responses_roles(&responses),
+            ["user", "assistant", "user", "user"]
+        );
+        assert_eq!(
+            responses["input"][2]["content"][0]["text"],
+            "<total_tokens>9 tokens left</total_tokens>"
+        );
+    }
+
+    for provider in [&copilot, &generic] {
+        let chat = transform_claude_request_for_api_format(
+            body("gpt-4.1"),
+            provider,
+            "openai_chat",
+            None,
+            None,
+        )
+        .unwrap();
+        assert_eq!(
+            chat_roles(&chat),
+            ["system", "user", "assistant", "system", "user"]
+        );
+
+        let responses = transform_claude_request_for_api_format(
+            body("gpt-5.4"),
+            provider,
+            "openai_responses",
+            None,
+            None,
+        )
+        .unwrap();
+        assert_eq!(
+            responses_roles(&responses),
+            ["user", "assistant", "system", "user"]
         );
     }
 }

@@ -1,0 +1,34 @@
+{
+  "version": "4.0.5501",
+  "channel": "zl",
+  "items": [
+    {
+      "type": "new",
+      "zh": "新增 Qoder CLI 与 WorkBuddy AI，全应用可设配置目录",
+      "zh-TW": "新增 Qoder CLI 與 WorkBuddy AI，全應用可設設定目錄",
+      "en": "Added Qoder CLI and WorkBuddy AI support, plus custom config directories for every app",
+      "ja": "Qoder CLI・WorkBuddy AI に対応、全アプリで設定ディレクトリを指定可能に"
+    },
+    {
+      "type": "new",
+      "zh": "每个官方账号拥有独立供应商卡片，新增额度时间进度线与引导教程",
+      "zh-TW": "每個官方帳號擁有獨立供應商卡片，新增額度時間進度線與引導教學",
+      "en": "Dedicated provider cards per official account, quota time-pace lines, and an onboarding tour",
+      "ja": "公式アカウントごとの専用カード、クォータ進捗線、初回ガイドを追加"
+    },
+    {
+      "type": "new",
+      "zh": "路由可指定上游流式模式，Claude Desktop 支持自定义请求头体",
+      "zh-TW": "路由可指定上游串流模式，Claude Desktop 支援自訂請求標頭與本文",
+      "en": "Force upstream streaming mode in routing, and customize headers, body, and UA in Claude Desktop",
+      "ja": "ルーティングで上流ストリーム切替、Claude Desktop のヘッダー・本文カスタムに対応"
+    },
+    {
+      "type": "fix",
+      "zh": "Antigravity 支持应用内/Unified 登录，修复启动和 502",
+      "zh-TW": "Antigravity 支援應用內/Unified 登入，修復啟動與 502",
+      "en": "Added in-app and Unified login for Antigravity, plus upgrade startup and proxy 502 fixes",
+      "ja": "Antigravity のアプリ内・Unified ログイン対応、起動失敗や 502 を修正"
+    }
+  ]
+}

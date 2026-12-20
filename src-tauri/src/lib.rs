@@ -1446,6 +1446,11 @@ pub fn run() {
             // 自动更新：开关打开时后台定时检查并下载新版本（装不装由用户确认）
             crate::app_update::spawn_background_loop(app.handle().clone());
 
+            // 若安装路径曾迁移或更新，开机自启注册表可能仍指向旧目录；在确认当前版本
+            // 通过数据库兼容检查并正常启动后，在阻塞线程池中将开机自启路径自愈同步到当前二进制，
+            // 避免旧路径指向离线 UNC / 断开映射盘时阻塞主线程初始化。
+            tauri::async_runtime::spawn_blocking(crate::auto_launch::sync_auto_launch_on_startup);
+
             // 异常退出恢复 + 代理状态自动恢复
             let app_handle = app.handle().clone();
             tauri::async_runtime::spawn(async move {

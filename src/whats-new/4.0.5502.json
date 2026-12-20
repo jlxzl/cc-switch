@@ -1,0 +1,20 @@
+{
+  "version": "4.0.5502",
+  "channel": "zl",
+  "items": [
+    {
+      "type": "fix",
+      "zh": "修复 Windows 升级到新版时自定义安装目录被迁回默认目录的问题",
+      "zh-TW": "修復 Windows 升級到新版時自訂安裝目錄被遷回預設目錄的問題",
+      "en": "Fixed Windows NSIS upgrades relocating custom install directories back to the default path",
+      "ja": "Windows のカスタム先へのアップグレードで既定パスへ戻される問題を修正"
+    },
+    {
+      "type": "fix",
+      "zh": "启动时自动校准 Windows 开机自启路径，不再误拉起旧版触发数据库报错",
+      "zh-TW": "啟動時自動校準 Windows 開機自啟路徑，不再誤拉起舊版觸發資料庫報錯",
+      "en": "Auto-repair stale Windows startup registry paths on launch to avoid launching older binaries",
+      "ja": "起動時に Windows 自動起動パスを補正し、旧版起動による DB 警告を解消"
+    }
+  ]
+}

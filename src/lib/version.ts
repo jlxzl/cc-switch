@@ -32,7 +32,7 @@ function parseVersion(v: string): ParsedVersion | null {
   const m = v
     .trim()
     .match(
-      /^(\d+)\.(\d+)\.(\d+)(?:\.(\d+))?(?:-([0-9A-Za-z.-]+))?(?:\+([0-9A-Za-z.-]+))?/,
+      /^(\d+)\.(\d+)\.(\d+)(?:\.(\d+))?(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?/,
     );
   if (!m) return null;
   return {
@@ -41,6 +41,13 @@ function parseVersion(v: string): ParsedVersion | null {
     pre: m[5] ? m[5].split(".") : [],
     local: m[6] ?? null,
   };
+}
+
+/** Classify the release channel independently of build metadata or ordering. */
+export function isPrereleaseVersion(
+  version: string | null | undefined,
+): boolean {
+  return Boolean(version && parseVersion(version)?.pre.length);
 }
 
 /**

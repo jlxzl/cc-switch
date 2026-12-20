@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "CC Switch",
-  "version": "4.0.5502",
+  "version": "4.0.5901",
   "identifier": "com.ccswitch.desktop",
   "build": {
     "frontendDist": "../dist",
@@ -57,6 +57,7 @@
         "template": "wix/per-user-main.wxs"
       },
       "nsis": {
+        "installerIcon": "icons/icon.ico",
         "installerHooks": "nsis/hooks.nsh"
       }
     },
@@ -71,10 +72,9 @@
       }
     },
     "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEM4MDI4QzlBNTczOTI4RTMKUldUaktEbFhtb3dDeUM5US9kT0FmdGR5Ti9vQzcwa2dTMlpibDVDUmQ2M0VGTzVOWnd0SGpFVlEK",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IERDMUFFRUI1QUI1NTNGQzUKUldURlAxV3J0ZTRhM0YrTWtaYUhwNURjaG5POERjVGFrMDVzSGIxRVhvMWtDMGdNZitWa3NjSDgK",
       "endpoints": [
-        "https://dl.ccswitch.io/latest.json",
-        "https://github.com/farion1231/cc-switch/releases/latest/download/latest.json"
+        "https://github.com/jlxzl/cc-switch/releases/latest/download/latest.json"
       ]
     }
   }

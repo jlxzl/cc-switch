@@ -1,0 +1,34 @@
+{
+  "version": "4.0.5901",
+  "channel": "zl",
+  "items": [
+    {
+      "type": "new",
+      "zh": "同步官方 4.0.56–4.0.59：应用页多安装方式与多份 CLI 管理",
+      "zh-TW": "同步官方 4.0.56–4.0.59：應用頁多安裝方式與多份 CLI 管理",
+      "en": "Synced official v4.0.56–v4.0.59: official install methods and per-copy CLI management",
+      "ja": "公式 4.0.56–4.0.59 同期：公式導入方式の選択と複数 CLI 管理"
+    },
+    {
+      "type": "new",
+      "zh": "Codex 支持 Gemini 原生，新增 DeepSeek 峰谷计价",
+      "zh-TW": "Codex 支援 Gemini 原生，新增 DeepSeek 峰谷計價",
+      "en": "Gemini Native upstream for Codex, DeepSeek peak/off-peak pricing, and reasoning effort logs",
+      "ja": "Codex の Gemini 原生上流、DeepSeek ピーク料金・思考強度表示に対応"
+    },
+    {
+      "type": "new",
+      "zh": "预设升级 K3.1 Pro/GLM-5.4/Step 5，授权中心可排序",
+      "zh-TW": "預設升級 K3.1 Pro/GLM-5.4/Step 5，授權中心可排序",
+      "en": "Updated presets (K3.1 Pro, GLM-5.4, Step 5, Qwen4 Max) and hide/reorder in Auth Center",
+      "ja": "K3.1 Pro・GLM-5.4・Step 5 等のプリセット更新、認証センターの並替・非表示"
+    },
+    {
+      "type": "fix",
+      "zh": "供应商表单随时可保存并标错，修复 Codex 缓存、压缩与 Agy Skills",
+      "zh-TW": "供應商表單隨時可儲存並標錯，修復 Codex 快取、壓縮與 Agy Skills",
+      "en": "Always-enabled provider form save, plus Codex cache/compaction and Antigravity Skills fixes",
+      "ja": "フォーム常時保存と一括検証に対応、Codex キャッシュ・圧縮や Agy Skills を修正"
+    }
+  ]
+}
